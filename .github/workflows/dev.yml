@@ -15,16 +15,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-        - { label: pos-179, spack_ref: da40c0e8a369a305ea3ca85fb563dc8fb2790dd9 }
-        - { label: pos-188, spack_ref: 0d2b0513cbfbb74903541c50de710576ecaaa0b2 }
-        - { label: pos-197, spack_ref: 03b9e43f5b2f6eb45b95180abc414045bbee9844 }
-        - { label: pos-207, spack_ref: 6e7d78a37f5de7e5a7023fbb500f35a9015ee8af }
-        - { label: pos-216, spack_ref: 72da93f62e2424a3f2de140365c29eeccbe39b42 }
-        - { label: pos-225, spack_ref: c91b1135bb2e95ce4a79c3ba1b63099d946a6592 }
-        - { label: pos-234, spack_ref: c2f0e9db0f063b69945d4ccd4f11e82eae20f4cd }
-        - { label: pos-244, spack_ref: adfa928e6fe2a0dc2222ba74e4a6a762299c87d1 }
-        - { label: pos-253, spack_ref: d6888ec8e2f73aa1e314f34877ba5450606ca43e }
-        - { label: pos-262, spack_ref: 89803be547c77a0c59dad77ab519b796ec565ffa }
+        - { label: pos-180, spack_ref: d08ef7359ed8f4a1065cf26d7fc08b335fe10626 }
+        - { label: pos-181, spack_ref: dd16b8e5ddf1806f74ded6fe0d067ecd6c514e73 }
+        - { label: pos-182, spack_ref: 8c4af2c00a55405649c26f276d89ae2fecba63b0 }
+        - { label: pos-183, spack_ref: f30783afb42e5418b237a3121dca5d27a51ace20 }
+        - { label: pos-184, spack_ref: da72135c2d956f480f92d37a22562f95401a3d7a }
+        - { label: pos-185, spack_ref: 0ee6ffd33e6f2b9a0414812e840a545fe7ff335e }
+        - { label: pos-186, spack_ref: 375259d832e6501edf6466ea6963792a92f1bac5 }
+        - { label: pos-187, spack_ref: 101b3cc7073b3b106253d545ed9f10802ca6113b }
     steps:
     - name: Checkout
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

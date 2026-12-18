@@ -1,38 +1,31 @@
 name: Development
 
 on:
-  push:
-    branches: ['main', 'release/*']
   pull_request:
-  schedule:
-  # Weekly, to catch breakage from changes in Spack develop and the build cache.
-  - cron: '17 5 * * 1'
-  workflow_dispatch:
 
 permissions: {}
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-
 jobs:
-  test:
-    name: Test (${{ matrix.os }}, spack ${{ matrix.spack_ref }}, packages ${{ matrix.packages_ref }})
-    runs-on: ${{ matrix.os }}
+  bisect:
+    name: Bisect (${{ matrix.label }})
+    runs-on: ubuntu-22.04
     permissions:
       contents: read
     strategy:
       fail-fast: false
       matrix:
         include:
-        - os: ubuntu-22.04
-          spack_ref: develop
-          packages_ref: v2026.10.1
-          buildcache: true
-        - os: ubuntu-22.04
-          spack_ref: releases/v1.2
-          packages_ref: develop
-          buildcache: true
+        - { label: base, spack_ref: 3d24b94ef3d15a4864794f98807a7fcc17b83f48 }
+        - { label: mid-420, spack_ref: 2ec794aa32d627423ae829405e008b18ae75ba7c }
+        - { label: parent-of-e8d3d363a6, spack_ref: ac21ee03b84d6b2a6afee1ef1fe63ac982c2c49a }
+        - { label: e8d3d363a6, spack_ref: e8d3d363a61495870dca747d2840a7e39bf1308a }
+        - { label: parent-of-fff95dd9ae, spack_ref: bf17305829255fca07601b4bb2c74cf0ce6c750b }
+        - { label: fff95dd9ae, spack_ref: fff95dd9aed0af7c7a8252adbef5623fcd4187f7 }
+        - { label: parent-of-64ff4b0762, spack_ref: bf18879815668fd6e52b20e096239e14570949ce }
+        - { label: 64ff4b0762, spack_ref: 64ff4b076247f3b4999313b360e62b78642352f5 }
+        - { label: mid-170, spack_ref: 17fb897b22e41e29547ba375fac3142c0802e658 }
+        - { label: parent-of-3f71c420b8, spack_ref: eb7432ef448bffa93f2f279fd1f0a268c2ad0979 }
+        - { label: 3f71c420b8, spack_ref: 3f71c420b82c934e49605c941bc89e7739c10d8e }
     steps:
     - name: Checkout
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -43,52 +36,14 @@ jobs:
       uses: ./
       with:
         spack_ref: ${{ matrix.spack_ref }}
-        packages_ref: ${{ matrix.packages_ref }}
-        buildcache: ${{ matrix.buildcache }}
-        color: true
-
-    - name: Version check
-      run: spack --version
-
-    - name: Check build cache config
-      run: spack config blame mirrors
-
-    - name: Check packages repository config
-      run: spack config blame repos
-
-    - name: Check that local configuration is disabled
-      run: test "$SPACK_DISABLE_LOCAL_CONFIG" = 1
+        packages_ref: v2026.10.1
+        buildcache: true
 
     - name: Debug concretization
       run: spack spec -l --reuse python
 
-    - name: Check build cache install in active env with spack-bash shell
-      if: matrix.buildcache
-      shell: spack-bash {0} # zizmor: ignore[misfeature] testing this action's custom shell
+    - name: Check build cache install
+      shell: spack-bash {0}
       run: |
         spack env activate
         spack install --add --cache-only --reuse python
-        which python3
-        python3 -c 'print("hello world")'
-
-    - name: Check spack-bash shell
-      shell: spack-bash {0} # zizmor: ignore[misfeature] testing this action's custom shell
-      run: |
-        test "$SPACK_ROOT" = "$GITHUB_WORKSPACE/spack"
-        spack env activate
-        spack env status
-
-    - name: Check spack-sh shell
-      shell: spack-sh {0} # zizmor: ignore[misfeature] testing this action's custom shell
-      run: |
-        test "$SPACK_ROOT" = "$GITHUB_WORKSPACE/spack"
-        spack env activate
-        spack env status
-
-    - name: Check spack-bash shell from another working directory
-      shell: spack-bash {0} # zizmor: ignore[misfeature] testing this action's custom shell
-      working-directory: ${{ runner.temp }}
-      run: |
-        test "$SPACK_ROOT" = "$GITHUB_WORKSPACE/spack"
-        spack load --list
-

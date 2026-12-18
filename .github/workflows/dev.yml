@@ -15,14 +15,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-        - { label: pos-180, spack_ref: d08ef7359ed8f4a1065cf26d7fc08b335fe10626 }
-        - { label: pos-181, spack_ref: dd16b8e5ddf1806f74ded6fe0d067ecd6c514e73 }
-        - { label: pos-182, spack_ref: 8c4af2c00a55405649c26f276d89ae2fecba63b0 }
-        - { label: pos-183, spack_ref: f30783afb42e5418b237a3121dca5d27a51ace20 }
-        - { label: pos-184, spack_ref: da72135c2d956f480f92d37a22562f95401a3d7a }
-        - { label: pos-185, spack_ref: 0ee6ffd33e6f2b9a0414812e840a545fe7ff335e }
-        - { label: pos-186, spack_ref: 375259d832e6501edf6466ea6963792a92f1bac5 }
-        - { label: pos-187, spack_ref: 101b3cc7073b3b106253d545ed9f10802ca6113b }
+        - { label: develop-default, spack_ref: develop, allow: false }
+        - { label: develop-allow-deprecated, spack_ref: develop, allow: true }
     steps:
     - name: Checkout
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -35,6 +29,13 @@ jobs:
         spack_ref: ${{ matrix.spack_ref }}
         packages_ref: v2026.10.1
         buildcache: true
+
+    - name: Allow deprecated versions
+      if: matrix.allow
+      run: |
+        printf 'packages:\n  all:\n    deprecation:\n      allow:\n      - severity: critical\n' > "$RUNNER_TEMP/allow.yaml"
+        spack config --scope site add -f "$RUNNER_TEMP/allow.yaml"
+        spack config blame packages | grep -A2 deprecation
 
     - name: Debug concretization
       run: spack spec -l --reuse python
